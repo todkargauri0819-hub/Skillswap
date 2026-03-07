@@ -1,0 +1,194 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>View Profile | SkillSwap</title>
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<style>
+:root{
+  --primary:#6366F1;
+  --secondary:#22C55E;
+  --dark:#0F172A;
+}
+
+body{
+  margin:0;
+  font-family:'Segoe UI',sans-serif;
+  background:linear-gradient(135deg,#EEF2FF,#ECFEFF);
+  color:var(--dark);
+}
+
+nav{
+  display:flex;
+  justify-content:space-between;
+  align-items:center;
+  padding:18px 8%;
+  background:rgba(255,255,255,0.7);
+  backdrop-filter:blur(15px);
+}
+
+.logo{
+  font-size:24px;
+  font-weight:800;
+  background:linear-gradient(90deg,var(--primary),var(--secondary));
+  -webkit-background-clip:text;
+  -webkit-text-fill-color:transparent;
+}
+
+nav a{
+  text-decoration:none;
+  margin-left:20px;
+  color:var(--dark);
+  font-weight:500;
+}
+
+.profile{
+  padding:60px 8%;
+  display:grid;
+  grid-template-columns:320px 1fr;
+  gap:40px;
+}
+
+.profile-card{
+  background:white;
+  padding:30px;
+  border-radius:26px;
+  text-align:center;
+  box-shadow:0 20px 40px rgba(0,0,0,0.08);
+}
+
+.profile-card img{
+  width:120px;
+  height:120px;
+  border-radius:50%;
+  margin-bottom:15px;
+}
+
+.swap-btn{
+  margin-top:20px;
+  width:100%;
+  padding:14px;
+  border:none;
+  border-radius:16px;
+  background:linear-gradient(90deg,var(--primary),var(--secondary));
+  color:white;
+  font-weight:600;
+  cursor:pointer;
+}
+
+.content{
+  display:flex;
+  flex-direction:column;
+  gap:25px;
+}
+
+.card{
+  background:white;
+  padding:30px;
+  border-radius:26px;
+  box-shadow:0 20px 40px rgba(0,0,0,0.05);
+}
+
+.tags span{
+  display:inline-block;
+  margin:8px;
+  padding:10px 18px;
+  border-radius:24px;
+  background:#EEF2FF;
+  color:var(--primary);
+}
+</style>
+</head>
+
+<body>
+
+<nav>
+  <div class="logo">SkillSwap</div>
+  <div>
+    <a href="{{ url_for('index') }}">Home</a>
+    <a href="{{ url_for('explore') }}">Explore</a>
+    <a href="{{ url_for('logout') }}">Logout</a>
+  </div>
+</nav>
+
+<section class="profile">
+
+  <!-- LEFT PROFILE CARD -->
+  <div class="profile-card">
+    <img src="{{ url_for('static', filename='uploads/' + user.profile_image) }}" alt="User">
+
+    <h2>{{ user.first_name }} {{ user.last_name }}</h2>
+    <p>{{ user.email }}</p>
+
+    {% if user.id != current_user.id %}
+      <a href="{{ url_for('send_request', user_id=user.id) }}">
+        <button class="swap-btn">Request Skill Swap</button>
+      </a>
+    {% endif %}
+
+    {% if swap and swap.status == "Accepted" %}
+      <a href="{{ url_for('chat', user_id=user.id) }}">
+        <button class="swap-btn">Chat</button>
+      </a>
+    {% endif %}
+  </div>
+
+  <!-- RIGHT CONTENT -->
+  <div class="content">
+
+    <!-- SKILLS OFFERED -->
+    <div class="card">
+      <h3>Skills Offered</h3>
+      <div class="tags">
+        {% if user.skills_offer %}
+          {% for skill in user.skills_offer.split(',') %}
+            <span>{{ skill.strip() }}</span>
+          {% endfor %}
+        {% else %}
+          <p>No skills added yet</p>
+        {% endif %}
+      </div>
+    </div>
+
+    <!-- SKILLS WANTED -->
+    <div class="card">
+      <h3>Skills Wanted</h3>
+      <div class="tags">
+        {% if user.skills_want %}
+          {% for skill in user.skills_want.split(',') %}
+            <span>{{ skill.strip() }}</span>
+          {% endfor %}
+        {% else %}
+          <p>No skills added yet</p>
+        {% endif %}
+      </div>
+    </div>
+
+    <!-- EDUCATION SECTION ✅ NEW -->
+    <div class="card">
+      <h3>Education</h3>
+
+      {% if user.education %}
+        <p><b>Degree:</b> {{ user.degree }}</p>
+      {% endif %}
+
+      {% if user.college %}
+        <p><b>College:</b> {{ user.college_name }}</p>
+      {% endif %}
+
+      {% if user.year %}
+        <p><b>Year:</b> {{ user.education_start }}</p>
+      {% endif %}
+
+      {% if not user.education and not user.college and not user.year %}
+        <p>No education details added</p>
+      {% endif %}
+    </div>
+
+  </div>
+
+</section>
+
+</body>
+</html>

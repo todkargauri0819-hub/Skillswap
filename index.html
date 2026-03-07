@@ -1,0 +1,256 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>SkillSwap | Exchange Skills, Grow Together</title>
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<style>
+/* ---- YOUR ORIGINAL CSS (UNCHANGED) ---- */
+:root{
+  --primary:#6366F1;
+  --secondary:#22C55E;
+  --dark:#0F172A;
+  --light:#F8FAFC;
+}
+*{margin:0;padding:0;box-sizing:border-box;font-family:'Segoe UI',sans-serif;}
+body{background:linear-gradient(135deg,#EEF2FF,#F8FAFC);color:var(--dark);}
+nav{position:sticky;top:0;z-index:100;display:flex;justify-content:space-between;align-items:center;padding:18px 8%;background:rgba(255,255,255,0.7);backdrop-filter:blur(15px);box-shadow:0 8px 20px rgba(0,0,0,0.05);}
+.logo{font-size:26px;font-weight:800;background:linear-gradient(90deg,var(--primary),var(--secondary));-webkit-background-clip:text;-webkit-text-fill-color:transparent;}
+nav ul{display:flex;list-style:none;gap:25px;align-items:center;}
+nav ul li a{text-decoration:none;color:var(--dark);font-weight:500;}
+.nav-btn{padding:8px 18px;border-radius:12px;background:linear-gradient(90deg,var(--primary),var(--secondary));color:white;}
+.hero{padding:90px 8%;display:grid;grid-template-columns:1.1fr 0.9fr;gap:50px;align-items:center;}
+.hero h1{font-size:52px;line-height:1.1;margin-bottom:20px;}
+.hero p{font-size:18px;color:#475569;margin-bottom:35px;}
+.hero-buttons a{padding:14px 30px;border-radius:14px;text-decoration:none;font-weight:600;margin-right:15px;}
+.start-btn{background:linear-gradient(90deg,var(--primary),var(--secondary));color:white;}
+.explore-btn{border:2px solid var(--primary);color:var(--primary);}
+.hero-img img{width:100%;max-width:620px;animation:float 4s ease-in-out infinite;}
+@keyframes float{0%,100%{transform:translateY(0)}50%{transform:translateY(-12px)}}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:25px;padding:40px 8%;}
+.stat-card{background:rgba(255,255,255,0.7);backdrop-filter:blur(12px);padding:30px;border-radius:20px;text-align:center;box-shadow:0 15px 30px rgba(0,0,0,0.05);}
+.stat-card h2{font-size:34px;color:var(--primary);}
+.skills{padding:70px 8%;text-align:center;}
+.skills h2{font-size:34px;margin-bottom:30px;}
+.skill-tags span{display:inline-block;margin:10px;padding:12px 22px;border-radius:30px;background:linear-gradient(90deg,#EEF2FF,#ECFEFF);color:var(--primary);font-weight:500;}
+.cta{margin:80px 8%;padding:70px;border-radius:30px;background:linear-gradient(135deg,var(--primary),var(--secondary));color:white;text-align:center;}
+.cta h2{font-size:40px;margin-bottom:20px;}
+.cta a{display:inline-block;margin-top:20px;padding:16px 36px;border-radius:16px;background:white;color:var(--primary);font-weight:700;text-decoration:none;}
+footer{padding:25px;text-align:center;color:#64748B;}
+.profile-container {
+    position: relative;
+    display: inline-block;
+}
+
+.profile-circle {
+    width: 40px;
+    height: 40px;
+    background-color: #6C63FF;
+    color: white;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-weight: bold;
+    cursor: pointer;
+}
+
+.dropdown-content {
+    display: none;
+    position: absolute;
+    right: 0;
+    background-color: white;
+    min-width: 150px;
+    box-shadow: 0px 4px 8px rgba(0,0,0,0.1);
+    border-radius: 8px;
+    overflow: hidden;
+}
+
+.dropdown-content a {
+    display: block;
+    padding: 10px;
+    text-decoration: none;
+    color: black;
+}
+
+.dropdown-content a:hover {
+    background-color: #f1f1f1;
+}
+.badge {
+    background: #ef4444;
+    color: white;
+    padding: 3px 7px;
+    border-radius: 50%;
+    font-size: 12px;
+    margin-left: 6px;
+    font-weight: bold;
+}
+.step-btn{
+  display:inline-block;
+  margin-top:10px;
+  padding:8px 14px;
+  background:#6366F1;
+  color:white;
+  text-decoration:none;
+  border-radius:8px;
+  font-size:14px;
+}
+.steps {
+  padding:120px 0;        /* remove 8% side padding */
+  text-align: center;
+}
+
+.step-cards {
+  display: flex;
+  justify-content: center;
+  align-items: stretch;
+  gap: 25px;
+  max-width: 1100px;      /* control total width */
+  margin: 0 auto;         /* center container */
+}
+
+.step {
+  background: white;
+  padding: 30px;
+  border-radius: 20px;
+  flex: 1;                /* equal width */
+  max-width: 320px;       /* prevent too wide */
+  min-width: 260px;       /* prevent too narrow */
+  box-shadow: 0 15px 35px rgba(0,0,0,0.06);
+  transition: .3s ease;
+}
+
+.step:hover {
+  transform: translateY(-8px);
+}
+@media (max-width: 900px) {
+  .step-cards {
+    flex-wrap: wrap;   /* stack on smaller screens */
+  }
+}
+</style>
+</head>
+<script>
+function toggleDropdown() {
+    var dropdown = document.getElementById("profileDropdown");
+    dropdown.style.display = dropdown.style.display === "block" ? "none" : "block";
+}
+
+window.onclick = function(event) {
+    if (!event.target.matches('.profile-circle')) {
+        var dropdown = document.getElementById("profileDropdown");
+        if (dropdown) {
+            dropdown.style.display = "none";
+        }
+    }
+}
+</script>
+
+<body>
+
+<!-- NAVBAR -->
+<nav>
+  <div class="logo">SkillSwap</div>
+  <ul>
+    <li><a href="{{ url_for('index') }}">Home</a></li>
+    <li><a href="{{ url_for('about') }}">About</a></li>
+  
+
+
+    {% if current_user.is_authenticated %}
+<div class="profile-container">
+    <div class="profile-circle" onclick="toggleDropdown()">
+        {{ current_user.first_name[0]|upper }}
+    </div>
+
+    <div id="profileDropdown" class="dropdown-content">
+        <a href="{{ url_for('profile') }}">My Profile</a>
+        <a href="{{ url_for('logout') }}">Logout</a>
+    </div>
+    <a href="{{ url_for('requests') }}" class="nav-link">
+    Requests
+    {% if incoming_requests_count > 0 %}
+        <span class="badge">
+            {{ incoming_requests_count }}
+        </span>
+    {% endif %}
+</a>
+</div>
+{% else %}
+    <a href="{{ url_for('login') }}">Login</a>
+    <a href="{{ url_for('register') }}">Register</a>
+{% endif %}
+
+  </ul>
+</nav>
+
+<section class="hero">
+  <div>
+    <h1>Swap Skills.<br>Build Your Future.</h1>
+    <p>
+      Learn new skills by teaching what you already know.
+      No payments. Just collaboration.
+    </p>
+
+    <div class="hero-buttons">
+  {% if current_user.is_authenticated %}
+      <a href="{{ url_for('explore') }}" class="explore-btn">Explore Skills</a>
+  {% else %}
+      <a href="{{ url_for('register') }}" class="start-btn">Get Started</a>
+  {% endif %}
+    </div>
+
+  </div>
+
+  <div class="hero-img">
+    <img src="{{ url_for('static', filename='images/download.jpg') }}">
+  </div>
+</section>
+
+<section class="stats">
+  <div class="stat-card"><h2>5K+</h2><p>Active Users</p></div>
+  <div class="stat-card"><h2>1.2K+</h2><p>Skills Available</p></div>
+  <div class="stat-card"><h2>8K+</h2><p>Successful Swaps</p></div>
+</section>
+
+<section class="steps">
+  <h2>How SkillSwap Works</h2>
+  <div class="step-cards">
+    <div class="step"><span>📝</span><h3>Create Profile</h3><p>Add skills you offer & want.</p>
+      <a href="{{ url_for('profile') }}" class="step-btn">Get Started</a></div>
+    <div class="step"><span>🔍</span><h3>Find Matches</h3><p>Discover people with matching goals.</p>
+    <a href="{{ url_for('explore') }}" class="step-btn">Find Now</a></div>
+    <div class="step"><span>🤝</span><h3>Swap Skills</h3><p>Learn together and grow faster.</p>
+     <a href="{{ url_for('explore') }}" class="step-btn">Start Swapping</a>
+  </div>
+</section>
+
+<section class="skills">
+  <h2>Trending Skills</h2>
+  <div class="skill-tags">
+    <span>Web Development</span>
+    <span>UI/UX Design</span>
+    <span>Data Analysis</span>
+    <span>Public Speaking</span>
+    <span>Photography</span>
+  </div>
+</section>
+
+<section class="cta">
+  <h2>Start Your Skill Journey Today</h2>
+  <p>Join the community of learners and creators.</p>
+     {% if current_user.is_authenticated %}
+    <a href="{{ url_for('explore') }}">Go to Explore</a>
+{% else %}
+    <a href="{{ url_for('register') }}">Join SkillSwap</a>
+{% endif %}
+
+</section>
+
+<footer>
+  © 2026 SkillSwap. Crafted with ❤️
+</footer>
+
+</body>
+</html>

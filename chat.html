@@ -1,0 +1,418 @@
+<!DOCTYPE html>
+<html>
+<head>
+<title>Chat</title>
+<script src="https://cdn.socket.io/4.0.0/socket.io.min.js"></script>
+
+<style>
+body {
+    background: #0F172A;
+    font-family: Arial;
+}
+
+.chat-container {
+    width: 600px;
+    margin: 40px auto;
+    background: #1E293B;
+    border-radius: 20px;
+    padding: 20px;
+    color: white;
+}
+
+.message {
+    padding: 10px 15px;
+    border-radius: 15px;
+    margin: 8px 0;
+    max-width: 70%;
+    word-wrap: break-word;
+}
+
+.sent {
+    background: #6366F1;
+    margin-left: auto;
+}
+
+.received {
+    background: #334155;
+}
+
+#messages {
+    height: 350px;
+    overflow-y: auto;
+    margin-bottom: 10px;
+}
+</style>
+</head>
+
+<body>
+
+<div style="display:flex; justify-content:space-between; align-items:center; padding:10px; background:#075E54; color:white;">
+    
+    <div>
+        {{ other_user.first_name }}
+    </div>
+
+    <div>
+        <button type="button" onclick="startCall()" 
+            style="background:none; border:none; color:white; font-size:20px; cursor:pointer;">
+            📹
+        </button>
+    </div>
+
+</div>
+<div class="chat-container">
+
+    <h3>Chat with {{ other_user.first_name }}</h3>
+
+    <div id="messages">
+        {% for msg in messages %}
+            <div class="message {% if msg.sender_id == current_user.id %}sent{% else %}received{% endif %}">
+                {{ msg.content }}
+            </div>
+        {% endfor %}
+    </div>
+    <div style="display:flex; gap:10px; margin-bottom:10px;">
+    <button onclick="startCall()">📞 Start Call</button>
+    <button onclick="endCall()">❌ End</button>
+</div>
+
+    <div style="display:flex; gap:10px;">
+        <input id="message_input" style="flex:1; padding:8px;">
+        <button onclick="sendMessage()">Send</button>
+    </div>
+
+</div>
+<div id="callScreen" style="
+    display:none;
+    position:fixed;
+    top:0;
+    left:0;
+    width:100%;
+    height:100%;
+    background:black;
+    z-index:9999;
+    flex-direction:column;
+    justify-content:center;
+    align-items:center;
+">
+
+    <video id="remoteVideo" autoplay style="width:100%; height:100%; object-fit:cover;"></video>
+
+    <video id="localVideo" autoplay muted style="
+        position:absolute;
+        bottom:20px;
+        right:20px;
+        width:200px;
+        height:150px;
+        border-radius:10px;
+    "></video>
+
+    <button onclick="endCall()" style="
+        position:absolute;
+        bottom:40px;
+        background:red;
+        color:white;
+        border:none;
+        padding:15px;
+        border-radius:50%;
+        font-size:20px;
+        cursor:pointer;
+    ">
+        ❌
+    </button>
+
+</div>
+<script>
+console.log("🔧 Initializing WebRTC script...");
+
+const receiver_id = {{ other_user.id }};
+const my_id = {{ current_user.id }};
+
+let socket = io({ transports: ["websocket"], upgrade: false });
+let localStream = null;
+let peerConnection = null;
+const configuration = { iceServers: [{ urls: "stun:stun.l.google.com:19302" }] };
+const pendingCandidates = [];
+
+// ==== GET USER MEDIA WITH FALLBACK ====
+async function getLocalMedia() {
+    const constraints = [
+        { video: true, audio: true },
+        { video: { width: { max: 480 } }, audio: true },
+        { video: { width: { max: 320 } }, audio: true },
+        { video: true, audio: false },
+    ];
+
+    for (let i = 0; i < constraints.length; i++) {
+        try {
+            console.log(`🎥 [MEDIA] Attempt ${i + 1}: Requesting media with constraints`, constraints[i]);
+            localStream = await navigator.mediaDevices.getUserMedia(constraints[i]);
+            console.log(`✅ [MEDIA] Success with attempt ${i + 1}`);
+            return localStream;
+        } catch (err) {
+            console.log(`❌ [MEDIA] Attempt ${i + 1} failed:`, err.message);
+            if (i === constraints.length - 1) {
+                throw new Error(`Camera/microphone unavailable: ${err.message}`);
+            }
+        }
+    }
+}
+
+// ==== PEER CONNECTION SETUP ====
+function setupConnectionHandlers() {
+    console.log("🔧 [SETUP] Setting up connection handlers");
+
+    peerConnection.onconnectionstatechange = () => {
+        console.log("🔄 [STATE] Connection state changed to:", peerConnection.connectionState);
+    };
+
+    peerConnection.oniceconnectionstatechange = () => {
+        console.log("🔄 [ICE STATE] ICE connection state changed to:", peerConnection.iceConnectionState);
+    };
+
+    peerConnection.ontrack = (event) => {
+        console.log("🎥 [TRACK] Remote track received:", event.track.kind);
+        console.log("🎥 [TRACK] Event streams:", event.streams);
+        const remoteVideo = document.getElementById("remoteVideo");
+        if (remoteVideo) {
+            const stream = (event.streams && event.streams[0]) ? event.streams[0] : new MediaStream([event.track]);
+            remoteVideo.srcObject = stream;
+            remoteVideo.play().catch(e => console.log("❌ [TRACK] Play failed:", e));
+            console.log("✅ [TRACK] Remote video stream set and play attempted");
+        } else {
+            console.log("❌ [TRACK] Remote video element not found");
+        }
+    };
+
+    peerConnection.onicecandidate = (event) => {
+        if (event.candidate) {
+            console.log("⛓ [LOCAL ICE] Generated local candidate");
+            socket.emit("ice_candidate", {
+                candidate: event.candidate,
+                to: receiver_id
+            });
+        } else {
+            console.log("⛓ [LOCAL ICE] Gathering complete");
+        }
+    };
+}
+
+// ==== SOCKET CONNECTION ====
+
+socket.on("connect", () => {
+    console.log("✅ SOCKET CONNECTED, my_id =", my_id, "receiver_id =", receiver_id);
+});
+
+socket.on("disconnect", () => {
+    console.log("❌ SOCKET DISCONNECTED");
+});
+
+// Log all socket events
+socket.on("video_offer", handleVideoOffer);
+socket.on("video_answer", handleVideoAnswer);
+socket.on("ice_candidate", handleICECandidate);
+socket.on("end_call", handleEndCall);
+
+// ==== VIDEO OFFER ====
+async function handleVideoOffer(data) {
+    console.log("📥 [OFFER HANDLER] received:", data);
+    try {
+        document.getElementById("callScreen").style.display = "flex";
+        console.log("📥 [OFFER] Opening call screen");
+
+        // Ensure connection exists
+        if (!peerConnection) {
+            console.log("📥 [OFFER] Creating new peer connection...");
+            peerConnection = new RTCPeerConnection(configuration);
+            setupConnectionHandlers();
+        }
+
+        // Set remote description (the offer from caller)
+        console.log("📥 [OFFER] Setting remote description...");
+        await peerConnection.setRemoteDescription(new RTCSessionDescription(data.offer));
+        console.log("✅ [OFFER] Remote description set");
+
+        // Try to get local media - but it's optional, we can still answer without it
+        if (!localStream) {
+            console.log("📥 [OFFER] Trying to get user media...");
+            try {
+                localStream = await getLocalMedia();
+                console.log("✅ [OFFER] Got local media, adding tracks...");
+                document.getElementById("localVideo").srcObject = localStream;
+                localStream.getTracks().forEach(track => {
+                    peerConnection.addTrack(track, localStream);
+                    console.log("📥 [OFFER] Added track:", track.kind);
+                });
+            } catch (err) {
+                console.warn("⚠️  [OFFER] Could not get local media (receiver may be video-only):", err.message);
+                // Continue without local media - receiver can still receive caller's video
+            }
+        }
+
+        // Process pending ICE candidates
+        while (pendingCandidates.length > 0) {
+            const candidate = pendingCandidates.shift();
+            console.log("📥 [OFFER] Processing pending ICE candidate");
+            await peerConnection.addIceCandidate(candidate);
+        }
+
+        // Create and send answer
+        console.log("📥 [OFFER] Creating answer...");
+        const answer = await peerConnection.createAnswer();
+        console.log("✅ [OFFER] Answer created, setting local description...");
+        await peerConnection.setLocalDescription(answer);
+        console.log("✅ [OFFER] Local description set, emitting answer...");
+
+        socket.emit("video_answer", { answer: answer, to: data.from });
+        console.log("📤 [OFFER] ✅ ANSWER SENT to", data.from);
+
+    } catch (err) {
+        console.error("🔴 [OFFER] ERROR:", err);
+        alert("Error handling call: " + err.message);
+    }
+}
+
+// ==== VIDEO ANSWER ====
+async function handleVideoAnswer(data) {
+    console.log("📥 [ANSWER] received:", data);
+    try {
+        if (peerConnection) {
+            console.log("📥 [ANSWER] Setting remote description...");
+            await peerConnection.setRemoteDescription(new RTCSessionDescription(data.answer));
+            console.log("✅ [ANSWER] Remote description set");
+        } else {
+            console.error("🔴 [ANSWER] No peer connection!");
+        }
+    } catch (err) {
+        console.error("🔴 [ANSWER] ERROR:", err);
+    }
+}
+
+// ==== ICE CANDIDATE ====
+async function handleICECandidate(data) {
+    console.log("🧊 [ICE] received candidate");
+    try {
+        if (peerConnection && peerConnection.remoteDescription) {
+            console.log("🧊 [ICE] Adding right away...");
+            await peerConnection.addIceCandidate(new RTCIceCandidate(data.candidate));
+            console.log("✅ [ICE] Added");
+        } else {
+            console.log("🧊 [ICE] Queuing (no remote description yet)");
+            pendingCandidates.push(data.candidate);
+        }
+    } catch (err) {
+        console.error("🔴 [ICE] ERROR:", err);
+    }
+}
+
+// ==== END CALL ====
+function handleEndCall() {
+    console.log("📞 [END] End call received");
+    endCall();
+}
+
+// ==== GET USER MEDIA WITH FALLBACK ====
+async function getLocalMedia() {
+    const constraints = [
+        { video: true, audio: true },
+        { video: { width: { max: 480 } }, audio: true },
+        { video: { width: { max: 320 } }, audio: true },
+        { video: true, audio: false },
+    ];
+
+    for (let i = 0; i < constraints.length; i++) {
+        try {
+            console.log(`🎥 [MEDIA] Attempt ${i + 1}: Requesting media with constraints`, constraints[i]);
+            localStream = await navigator.mediaDevices.getUserMedia(constraints[i]);
+            console.log(`✅ [MEDIA] Success with attempt ${i + 1}`);
+            return localStream;
+        } catch (err) {
+            console.log(`❌ [MEDIA] Attempt ${i + 1} failed:`, err.message);
+            if (i === constraints.length - 1) {
+                // All attempts failed
+                throw new Error(`Camera/microphone unavailable: ${err.message}`);
+            }
+        }
+    }
+}
+
+
+// ==== START CALL ====
+async function startCall() {
+    console.log("🔥 [CALL] START CALL CLICKED, receiver_id =", receiver_id);
+    document.getElementById("callScreen").style.display = "flex";
+
+    try {
+        // Create peer connection
+        if (!peerConnection) {
+            console.log("🔥 [CALL] Creating peer connection...");
+            peerConnection = new RTCPeerConnection(configuration);
+            setupConnectionHandlers();
+        }
+
+        // Get local media
+        if (!localStream) {
+            console.log("🔥 [CALL] Getting user media...");
+            localStream = await getLocalMedia();
+            console.log("✅ [CALL] Got local media");
+            document.getElementById("localVideo").srcObject = localStream;
+            localStream.getTracks().forEach(track => {
+                peerConnection.addTrack(track, localStream);
+                console.log("🔥 [CALL] Added track:", track.kind);
+            });
+        }
+
+        // Create offer
+        console.log("🔥 [CALL] Creating offer...");
+        const offer = await peerConnection.createOffer();
+        console.log("✅ [CALL] Offer created, setting local description...");
+        await peerConnection.setLocalDescription(offer);
+        console.log("✅ [CALL] Local description set, sending to", receiver_id);
+        socket.emit("video_offer", { offer: offer, to: receiver_id });
+        console.log("📤 [CALL] ✅ OFFER SENT");
+
+    } catch (err) {
+        console.error("🔴 [CALL] ERROR:", err);
+        alert("Could not start call: " + err.message);
+    }
+}
+
+// ==== END CALL ====
+function endCall() {
+    console.log("📞 [END] Ending call");
+    if (peerConnection) {
+        peerConnection.close();
+        peerConnection = null;
+    }
+    if (localStream) {
+        localStream.getTracks().forEach(track => track.stop());
+        localStream = null;
+    }
+    document.getElementById("callScreen").style.display = "none";
+    socket.emit("end_call", { to: receiver_id });
+}
+
+// ==== MESSAGING ====
+function sendMessage() {
+    const input = document.getElementById("message_input");
+    const message = input.value.trim();
+    if (message) {
+        socket.emit("send_message", { receiver_id: receiver_id, message: message });
+        input.value = "";
+    }
+}
+
+socket.on("receive_message", function(data) {
+    const messagesDiv = document.getElementById("messages");
+    const msgDiv = document.createElement("div");
+    msgDiv.className = data.sender_id === my_id ? "message sent" : "message received";
+    msgDiv.innerText = data.message;
+    messagesDiv.appendChild(msgDiv);
+    messagesDiv.scrollTop = messagesDiv.scrollHeight;
+});
+
+console.log("✅ WebRTC script loaded successfully");
+</script>
+
+</body>
+</html>

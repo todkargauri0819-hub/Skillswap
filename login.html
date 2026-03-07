@@ -1,0 +1,103 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Login | SkillSwap</title>
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<style>
+*{margin:0;padding:0;box-sizing:border-box;font-family:'Segoe UI',sans-serif;}
+body{
+  min-height:100vh;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  background:linear-gradient(135deg,#EEF2FF,#ECFEFF);
+}
+
+.container{
+  width:100%;
+  max-width:420px;
+  background:rgba(255,255,255,0.75);
+  backdrop-filter:blur(20px);
+  padding:40px;
+  border-radius:24px;
+  box-shadow:0 25px 50px rgba(0,0,0,0.1);
+}
+
+h2{
+  text-align:center;
+  margin-bottom:30px;
+  background:linear-gradient(90deg,#6366F1,#22C55E);
+  -webkit-background-clip:text;
+  -webkit-text-fill-color:transparent;
+}
+
+.input-box{
+  margin-bottom:20px;
+}
+
+.input-box label{
+  display:block;
+  margin-bottom:6px;
+  font-weight:500;
+}
+
+.input-box input{
+  width:100%;
+  padding:14px;
+  border-radius:14px;
+  border:1px solid #CBD5F5;
+  outline:none;
+}
+
+.btn{
+  width:100%;
+  padding:14px;
+  border:none;
+  border-radius:16px;
+  background:linear-gradient(90deg,#6366F1,#22C55E);
+  color:white;
+  font-size:16px;
+  font-weight:600;
+  cursor:pointer;
+}
+
+.extra{
+  text-align:center;
+  margin-top:20px;
+}
+
+.extra a{
+  color:#6366F1;
+  text-decoration:none;
+  font-weight:500;
+}
+</style>
+</head>
+
+<body>
+<div class="container">
+  <h2>Login to SkillSwap</h2>
+
+  <div class="input-box">
+    <label>Email</label>
+    <input type="email" placeholder="Enter email">
+  </div>
+
+  <div class="input-box">
+    <label>Password</label>
+    <input type="password" placeholder="Enter password">
+  </div>
+
+  <button class="btn" onclick="loginUser()">Login</button>
+
+
+  <div class="extra">
+    <p>Don’t have an account? <a href="{{ url_for('register') }}">Register</a></p>
+  </div>
+</div>
+<script src="{{ url_for('static', filename='js/login.js') }}"></script>
+
+</body>
+</html>

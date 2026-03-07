@@ -1,0 +1,266 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Register | SkillSwap</title>
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<style>
+*{
+  margin:0;
+  padding:0;
+  box-sizing:border-box;
+  font-family:'Segoe UI',sans-serif;
+}
+
+body{
+  min-height:100vh;
+  display:flex;
+  justify-content:center;
+  align-items:center;
+  background:linear-gradient(135deg,#EEF2FF,#ECFEFF);
+}
+
+
+.container{
+  width:100%;
+  max-width:520px;
+  background:rgba(255,255,255,0.75);
+  padding:40px;
+  border-radius:26px;
+  box-shadow:0 30px 60px rgba(0,0,0,0.1);
+}
+
+h2{
+  text-align:center;
+  margin-bottom:25px;
+  background:linear-gradient(90deg,#6366F1,#22C55E);
+  -webkit-background-clip:text;
+  -webkit-text-fill-color:transparent;
+}
+
+/* Tabs */
+.tabs{
+  display:flex;
+  justify-content:space-between;
+  margin-bottom:20px;
+}
+
+.tab{
+  flex:1;
+  padding:10px;
+  border:none;
+  background:#E0E7FF;
+  border-radius:12px;
+  cursor:pointer;
+  margin:0 4px;
+  font-weight:500;
+}
+
+.tab.active{
+  background:linear-gradient(90deg,#6366F1,#22C55E);
+  color:white;
+}
+
+.form-section{
+  display:none;
+}
+
+.form-section.active{
+  display:block;
+}
+
+.row{
+  display:flex;
+  gap:15px;
+}
+
+.input-box{
+  margin-bottom:18px;
+  flex:1;
+}
+
+.input-box label{
+  display:block;
+  margin-bottom:6px;
+  font-weight:500;
+}
+
+.input-box input{
+  width:100%;
+  padding:14px;
+  border-radius:14px;
+  border:1px solid #CBD5F5;
+  outline:none;
+}
+
+.skill-box{
+  border:1px solid #CBD5F5;
+  padding:12px;
+  border-radius:14px;
+}
+
+.skill-tags span{
+  display:inline-block;
+  background:#E0E7FF;
+  color:#4F46E5;
+  padding:8px 14px;
+  margin:6px 4px;
+  border-radius:20px;
+  font-size:14px;
+}
+
+.skill-input{
+  border:none;
+  outline:none;
+  padding:6px;
+  width:100%;
+}
+
+.hint{
+  font-size:13px;
+  color:#64748B;
+  margin-top:5px;
+}
+
+.btn{
+  width:100%;
+  margin-top:20px;
+  padding:15px;
+  border:none;
+  border-radius:18px;
+  background:linear-gradient(90deg,#6366F1,#22C55E);
+  color:white;
+  font-size:16px;
+  font-weight:600;
+  cursor:pointer;
+}
+
+.extra{
+  text-align:center;
+  margin-top:20px;
+}
+
+.extra a{
+  color:#6366F1;
+  text-decoration:none;
+  font-weight:500;
+}
+
+@media(max-width:600px){
+  .row{
+    flex-direction:column;
+  }
+}
+</style>
+</head>
+
+<body>
+<div class="container">
+<h2>Create Your SkillSwap Account</h2>
+
+<!-- Tabs -->
+<div class="tabs">
+  <button type="button" class="tab active" onclick="showTab(0)">Registration</button>
+  <button type="button" class="tab" onclick="showTab(1)">Education</button>
+  <button type="button" class="tab" onclick="showTab(2)">Confirm</button>
+</div>
+
+<form method="POST">
+
+<!-- ================= REGISTRATION SECTION ================= -->
+<div class="form-section active">
+
+  <div class="row">
+    <div class="input-box">
+      <label>First Name</label>
+      <input type="text" name="first_name" placeholder="John" required>
+    </div>
+    <div class="input-box">
+      <label>Last Name</label>
+      <input type="text" name="last_name" placeholder="Doe" required>
+    </div>
+  </div>
+
+  <div class="input-box">
+    <label>Email</label>
+    <input type="email" name="email" placeholder="john@example.com" required>
+  </div>
+
+  <div class="row">
+    <div class="input-box">
+      <label>Password</label>
+      <input type="password" name="password" placeholder="Create password" required>
+      <div class="hint">Use at least 8 characters</div>
+    </div>
+    <div class="input-box">
+      <label>Confirm Password</label>
+      <input type="password" name="confirm_password" placeholder="Confirm password" required>
+    </div>
+  </div>
+
+</div>
+
+<!-- ================= EDUCATION SECTION ================= -->
+<div class="form-section">
+<input type="text" name="college_name" placeholder="College Name">
+<input type="text" name="degree" placeholder="Degree">
+<input type="text" name="education_start" placeholder="Start Year">
+<input type="text" name="education_end" placeholder="End Year">
+<textarea name="education_description" placeholder="Description"></textarea>
+</div>
+
+<!-- ================= CONFIRM SECTION ================= -->
+<div class="form-section">
+
+  <div class="input-box">
+    <label>Skills You Offer</label>
+    <div class="skill-box">
+      <div class="skill-tags">
+        <span>Web Dev</span>
+        <span>Design</span>
+      </div>
+      <input class="skill-input" name="skills_offer" placeholder="Type skill and press enter">
+    </div>
+  </div>
+
+  <div class="input-box">
+    <label>Skills You Want to Learn</label>
+    <div class="skill-box">
+      <div class="skill-tags">
+        <span>Marketing</span>
+        <span>Photography</span>
+      </div>
+      <input class="skill-input" name="skills_want" placeholder="Type skill and press enter">
+    </div>
+  </div>
+
+  <button type="submit" class="btn">Create Account</button>
+
+</div>
+
+</form>
+
+<div class="extra">
+  <p>Already have an account? <a href="{{ url_for('login') }}">Login</a></p>
+</div>
+
+</div>
+
+<script>
+function showTab(index){
+  let sections = document.querySelectorAll('.form-section');
+  let tabs = document.querySelectorAll('.tab');
+
+  sections.forEach((section,i)=>{
+    section.classList.remove('active');
+    tabs[i].classList.remove('active');
+  });
+
+  sections[index].classList.add('active');
+  tabs[index].classList.add('active');
+}
+</script>
+
+</body>
+</html>

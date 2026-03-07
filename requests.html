@@ -1,0 +1,173 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Requests | SkillSwap</title>
+    <style>
+        :root{
+            --primary:#6366F1;
+            --secondary:#22C55E;
+            --dark:#0F172A;
+            --bg:#F8FAFC;
+        }
+        body {
+            font-family: Arial;
+            background: #f4f6f9;
+            padding: 40px;
+        }
+        nav{
+  display:flex;
+  justify-content:space-between;
+  align-items:center;
+  padding:18px 8%;
+  background:rgba(255,255,255,0.75);
+  backdrop-filter:blur(15px);
+  box-shadow:0 10px 25px rgba(0,0,0,0.05);
+}
+
+.logo{
+  font-size:24px;
+  font-weight:800;
+  background:linear-gradient(90deg,var(--primary),var(--secondary));
+  -webkit-background-clip:text;
+  -webkit-text-fill-color:transparent;
+}
+
+nav a{
+  text-decoration:none;
+  margin-left:20px;
+  color:var(--dark);
+  font-weight:500;
+}
+   
+   
+        h2 {
+            margin-bottom: 20px;
+        }
+
+        .section {
+            margin-bottom: 50px;
+        }
+
+        .card {
+            background: white;
+            padding: 20px;
+            border-radius: 12px;
+            margin-bottom: 15px;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.05);
+        }
+
+        .btn {
+            padding: 8px 15px;
+            border-radius: 8px;
+            text-decoration: none;
+            font-size: 14px;
+            margin-right: 10px;
+        }
+
+        .accept {
+            background: #22C55E;
+            color: white;
+        }
+
+        .decline {
+            background: #EF4444;
+            color: white;
+        }
+
+        .pending {
+            color: orange;
+            font-weight: bold;
+        }
+
+        .accepted {
+            color: green;
+            font-weight: bold;
+        }
+
+        .declined {
+            color: red;
+            font-weight: bold;
+        }
+        
+    </style>
+</head>
+<body>
+<nav>
+  <div class="logo">SkillSwap</div>
+  <div>
+    <a href="{{ url_for('index') }}">Home</a>
+
+    {% if current_user.is_authenticated %}
+      <a href="{{ url_for('explore') }}">Explore</a>
+      <a href="{{ url_for('profile') }}">Profile</a>
+      <a href="{{ url_for('logout') }}">Logout</a>
+    {% else %}
+      <a href="{{ url_for('index') }}">About</a>
+      <a href="{{ url_for('login') }}">Login</a>
+      <a href="{{ url_for('register') }}">Register</a>
+    {% endif %}
+
+  </div>
+</nav>
+<!-- ================= INCOMING REQUESTS ================= -->
+<div class="section">
+    <h2>Incoming Requests</h2>
+
+    {% for req in incoming_requests %}
+<div class="card">
+
+    <p>
+        {{ req.sender.first_name }} {{ req.sender.last_name }}
+    </p>
+
+    {% if req.status == "Pending" %}
+        <a href="{{ url_for('accept_request', request_id=req.id) }}" class="btn accept">
+            Accept
+        </a>
+
+        <a href="{{ url_for('decline_request', request_id=req.id) }}" class="btn decline">
+            Decline
+        </a>
+
+    {% elif req.status == "Accepted" %}
+    <p class="accepted">Accepted ✅</p>
+
+    <a href="{{ url_for('chat', user_id=req.sender.id) }}" class="btn accept">
+        Go to Chat 💬
+    </a>
+{% endif %}
+</div>
+{% endfor %}
+
+<!-- ================= SENT REQUESTS ================= -->
+<div class="section">
+    <h2>My Sent Requests</h2>
+
+    {% for req in sent_requests %}
+    <div class="card">
+
+        <p>
+            Request sent to {{ req.receiver.first_name }} {{ req.receiver.last_name }}
+        </p>
+
+        {% if req.status == "Pending" %}
+            <p class="pending">Pending ⏳</p>
+
+        {% elif req.status == "Accepted" %}
+    <p class="accepted">Accepted ✅</p>
+
+    <a href="{{ url_for('chat', user_id=req.receiver.id) }}" class="btn accept">
+        Go to Chat 💬
+    </a>
+
+        {% elif req.status == "Declined" %}
+            <p class="declined">Declined ❌</p>
+        {% endif %}
+
+    </div>
+    {% else %}
+        <p>No sent requests.</p>
+    {% endfor %}
+</div>
+</body>
+</html>

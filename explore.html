@@ -1,0 +1,262 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Explore Skills | SkillSwap</title>
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<style>
+:root{
+  --primary:#6366F1;
+  --secondary:#22C55E;
+  --dark:#0F172A;
+  --bg:#F8FAFC;
+}
+
+*{
+  margin:0;
+  padding:0;
+  box-sizing:border-box;
+  font-family:'Segoe UI',sans-serif;
+}
+
+body{
+  background:linear-gradient(135deg,#EEF2FF,#ECFEFF);
+  color:var(--dark);
+}
+
+/* Navbar */
+nav{
+  display:flex;
+  justify-content:space-between;
+  align-items:center;
+  padding:18px 8%;
+  background:rgba(255,255,255,0.75);
+  backdrop-filter:blur(15px);
+  box-shadow:0 10px 25px rgba(0,0,0,0.05);
+}
+
+.logo{
+  font-size:24px;
+  font-weight:800;
+  background:linear-gradient(90deg,var(--primary),var(--secondary));
+  -webkit-background-clip:text;
+  -webkit-text-fill-color:transparent;
+}
+
+nav a{
+  text-decoration:none;
+  margin-left:20px;
+  color:var(--dark);
+  font-weight:500;
+}
+
+/* Page */
+.container{
+  padding:60px 8%;
+}
+
+h1{
+  font-size:38px;
+  margin-bottom:20px;
+}
+
+/* Search & Filter */
+.search-bar{
+  display:flex;
+  gap:15px;
+  margin-bottom:40px;
+  flex-wrap:wrap;
+}
+
+.search-bar input,
+.search-bar select{
+  padding:14px 18px;
+  border-radius:16px;
+  border:1px solid #CBD5F5;
+  outline:none;
+  font-size:15px;
+}
+
+.search-bar input{
+  flex:1;
+}
+
+.search-bar button{
+  padding:14px 30px;
+  border:none;
+  border-radius:16px;
+  background:linear-gradient(90deg,var(--primary),var(--secondary));
+  color:white;
+  font-weight:600;
+  cursor:pointer;
+}
+
+/* Cards */
+.cards{
+  display:grid;
+  grid-template-columns:repeat(auto-fit,minmax(280px,1fr));
+  gap:30px;
+}
+
+.card{
+  background:rgba(255,255,255,0.85);
+  backdrop-filter:blur(15px);
+  padding:30px;
+  border-radius:26px;
+  box-shadow:0 20px 40px rgba(0,0,0,0.08);
+  transition:.4s;
+}
+
+.card:hover{
+  transform:translateY(-10px);
+}
+
+.card-header{
+  display:flex;
+  align-items:center;
+  gap:15px;
+  margin-bottom:15px;
+}
+
+.card-header img{
+  width:60px;
+  height:60px;
+  border-radius:50%;
+}
+
+.card h3{
+  margin-bottom:5px;
+}
+
+.rating{
+  color:#FACC15;
+  font-size:14px;
+}
+
+.tags span{
+  display:inline-block;
+  margin:6px 4px;
+  padding:8px 14px;
+  border-radius:20px;
+  background:#EEF2FF;
+  color:var(--primary);
+  font-size:14px;
+}
+
+.view-btn{
+  display:block;
+  margin-top:20px;
+  text-align:center;
+  padding:12px;
+  border-radius:14px;
+  text-decoration:none;
+  background:linear-gradient(90deg,var(--primary),var(--secondary));
+  color:white;
+  font-weight:600;
+}
+
+/* Responsive */
+@media(max-width:700px){
+  nav a{display:none;}
+}
+.badge {
+    background: #ef4444;
+    color: white;
+    padding: 3px 7px;
+    border-radius: 50%;
+    font-size: 12px;
+    margin-left: 6px;
+    font-weight: bold;
+}
+</style>
+</head>
+
+<body>
+
+<nav>
+  <div class="logo">SkillSwap</div>
+  <div>
+    <a href="{{ url_for('index') }}">Home</a>
+    <a href="{{ url_for('requests') }}" class="nav-link">
+    Requests
+    {% if incoming_requests_count > 0 %}
+        <span class="badge">
+            {{ incoming_requests_count }}
+        </span>
+    {% endif %}
+</a>
+    <a href="{{ url_for('profile') }}">Profile</a>
+    <a href="{{ url_for('logout') }}">Logout</a>
+  </div>
+</nav>
+
+<section class="container">
+
+  <h1>Explore Skills</h1>
+
+  <!-- Search Bar -->
+  <form method="GET" action="{{ url_for('explore') }}" class="search-bar">
+
+  <input type="text" 
+         name="search"
+         value="{{ search_query }}"
+         placeholder="Search skills (e.g. Web Design)">
+
+  <select name="category">
+      <option value="All">All Categories</option>
+      <option value="Development"
+        {% if selected_category == 'Development' %}selected{% endif %}>
+        Development
+      </option>
+      <option value="Design"
+        {% if selected_category == 'Design' %}selected{% endif %}>
+        Design
+      </option>
+      <option value="Marketing"
+        {% if selected_category == 'Marketing' %}selected{% endif %}>
+        Marketing
+      </option>
+      <option value="Communication"
+        {% if selected_category == 'Communication' %}selected{% endif %}>
+        Communication
+      </option>
+  </select>
+
+  <button type="submit">Search</button>
+
+</form>
+  <!-- User Cards -->
+
+<div class="cards">
+  {% for user in users %}
+  {% if user.id != current_user.id %}
+  <div class="card">
+
+    <div class="card-header">
+      <img src="{{ url_for('static', filename='uploads/' + user.profile_image) }}">
+      <div>
+        <h3>{{ user.first_name }} {{ user.last_name }}</h3>
+      </div>
+    </div>
+
+    <p><strong>Offers:</strong> {{ user.skills_offer }}</p>
+    <p><strong>Wants:</strong> {{ user.skills_want }}</p>
+
+    <a href="{{ url_for('view_user', user_id=user.id) }}" class="view-btn">
+      View Profile
+    </a>
+
+    <a href="{{ url_for('send_request', user_id=user.id) }}" class="view-btn" style="margin-top:10px;background:#22C55E;">
+      Request Skill Swap
+    </a>
+
+  </div>
+  {% endif %}
+  {% endfor %}
+</div>
+
+</section>
+
+</body>
+</html>

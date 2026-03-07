@@ -1,0 +1,272 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>User Profile | SkillSwap</title>
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<style>
+:root{
+  --primary:#6366F1;
+  --secondary:#22C55E;
+  --bg:#F8FAFC;
+  --dark:#0F172A;
+}
+
+*{
+  margin:0;
+  padding:0;
+  box-sizing:border-box;
+  font-family:'Segoe UI',sans-serif;
+}
+
+body{
+  background:linear-gradient(135deg,#EEF2FF,#ECFEFF);
+  color:var(--dark);
+}
+
+nav{
+  display:flex;
+  justify-content:space-between;
+  align-items:center;
+  padding:18px 8%;
+  background:rgba(255,255,255,0.7);
+  backdrop-filter:blur(15px);
+  box-shadow:0 10px 25px rgba(0,0,0,0.05);
+}
+
+.logo{
+  font-size:24px;
+  font-weight:800;
+  background:linear-gradient(90deg,var(--primary),var(--secondary));
+  -webkit-background-clip:text;
+  -webkit-text-fill-color:transparent;
+}
+
+nav a{
+  text-decoration:none;
+  margin-left:20px;
+  color:var(--dark);
+  font-weight:500;
+}
+
+.profile{
+  padding:50px 8%;
+}
+
+/* HEADER */
+.profile-header{
+  display:flex;
+  justify-content:space-between;
+  align-items:center;
+  background:white;
+  padding:25px;
+  border-radius:20px;
+  margin-bottom:25px;
+  box-shadow:0 15px 40px rgba(0,0,0,0.05);
+}
+
+.profile-left{
+  display:flex;
+  align-items:center;
+  gap:20px;
+}
+
+.profile-pic{
+  width:90px;
+  height:90px;
+  border-radius:50%;
+  object-fit:cover;
+}
+
+.profile-actions button{
+  padding:10px 20px;
+  border:none;
+  border-radius:12px;
+  background:linear-gradient(90deg,var(--primary),var(--secondary));
+  color:white;
+  cursor:pointer;
+  font-weight:600;
+}
+
+/* BODY */
+.profile-body{
+  display:grid;
+  grid-template-columns:1fr 1fr;
+  gap:20px;
+}
+
+.card{
+  background:white;
+  padding:25px;
+  border-radius:20px;
+  box-shadow:0 15px 40px rgba(0,0,0,0.05);
+}
+
+.tags span{
+  display:inline-block;
+  margin:6px;
+  padding:8px 15px;
+  border-radius:20px;
+  background:#EEF2FF;
+  color:var(--primary);
+}
+
+.edit-box{
+  background:white;
+  padding:25px;
+  border-radius:20px;
+  margin-bottom:25px;
+  box-shadow:0 15px 40px rgba(0,0,0,0.05);
+}
+
+.input{
+  width:100%;
+  padding:10px;
+  margin:8px 0;
+  border-radius:10px;
+  border:1px solid #ccc;
+}
+
+@media(max-width:768px){
+  .profile-body{
+    grid-template-columns:1fr;
+  }
+}
+</style>
+</head>
+
+<body>
+
+<nav>
+  <div class="logo">SkillSwap</div>
+  <div>
+    <a href="{{ url_for('index') }}">Home</a>
+    <a href="{{ url_for('requests') }}">Requests</a>
+    <a href="{{ url_for('explore') }}">Explore</a>
+    <a href="{{ url_for('logout') }}">Logout</a>
+  </div>
+</nav>
+
+<section class="profile">
+
+<!-- ================= HEADER ================= -->
+<div class="profile-header">
+
+  <div class="profile-left">
+    <img src="{{ url_for('static', filename='uploads/' ~ (user.profile_image or 'default.png')) }}"
+         class="profile-pic">
+
+    <div>
+      <h2>{{ user.username }}</h2>
+      <p>{{ user.email }}</p>
+      <div style="color:#FACC15;">★★★★★</div>
+    </div>
+  </div>
+
+  <div class="profile-actions">
+    {% if not edit_mode %}
+    <a href="{{ url_for('profile', edit='true') }}">
+      <button>Edit Profile ✎</button>
+    </a>
+    {% endif %}
+  </div>
+
+</div>
+
+<!-- ================= EDIT MODE ================= -->
+{% if edit_mode %}
+<div class="edit-box">
+<form method="POST" enctype="multipart/form-data">
+
+<label>Profile Image</label>
+<input type="file" name="profile_image" class="input">
+
+<label>Username</label>
+<input type="text" name="username" value="{{ user.username }}" class="input">
+
+<label>Skills I Offer</label>
+<input type="text" name="skills_offer" value="{{ user.skills_offer or '' }}" class="input">
+
+<label>Skills I Want</label>
+<input type="text" name="skills_want" value="{{ user.skills_want or '' }}" class="input">
+
+<label>About Me</label>
+<textarea name="about" class="input">{{ user.about or '' }}</textarea>
+
+<hr>
+
+<h4>Education</h4>
+
+<input type="text" name="college_name" placeholder="College"
+       value="{{ user.college_name or '' }}" class="input">
+
+<input type="text" name="degree" placeholder="Degree"
+       value="{{ user.degree or '' }}" class="input">
+
+<input type="text" name="education_start" placeholder="Start Year"
+       value="{{ user.education_start or '' }}" class="input">
+
+<input type="text" name="education_end" placeholder="End Year"
+       value="{{ user.education_end or '' }}" class="input">
+
+<textarea name="education_description" placeholder="Description"
+          class="input">{{ user.education_description or '' }}</textarea>
+
+<button type="submit" style="margin-top:10px;" class="profile-actions button">
+Save Changes
+</button>
+
+</form>
+</div>
+{% endif %}
+
+<!-- ================= VIEW MODE ================= -->
+<div class="profile-body">
+
+<div class="card">
+<h3>Bio</h3>
+<p>{{ user.about or "No bio added yet." }}</p>
+</div>
+
+<div class="card">
+<h3>Skills Proficient At</h3>
+<div class="tags">
+{% for skill in (user.skills_offer or "").split(",") %}
+{% if skill.strip() %}
+<span>{{ skill.strip() }}</span>
+{% endif %}
+{% endfor %}
+</div>
+</div>
+
+<div class="card">
+<h3>Skills To Learn</h3>
+<div class="tags">
+{% for skill in (user.skills_want or "").split(",") %}
+{% if skill.strip() %}
+<span>{{ skill.strip() }}</span>
+{% endif %}
+{% endfor %}
+</div>
+</div>
+
+<div class="card">
+<h3>Education</h3>
+
+{% if user.college_name %}
+<p><strong>{{ user.degree }}</strong></p>
+<p>{{ user.college_name }}</p>
+<p>{{ user.education_start }} - {{ user.education_end }}</p>
+<p>{{ user.education_description }}</p>
+{% else %}
+<p>No education added yet.</p>
+{% endif %}
+
+</div>
+
+</div>
+
+</section>
+</body>
+</html>
